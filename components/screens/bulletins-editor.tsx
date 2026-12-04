@@ -367,7 +367,7 @@ function StudentReport({
           {view.canCouncil && (
             <fieldset className="m-0 flex flex-col gap-2.5 border-0 border-t border-line-soft p-0 pt-4">
               <legend className="mb-1 font-display text-ui font-bold">
-                Avis du conseil de classe
+                {view.hasCouncil ? "Avis du conseil de classe" : "Appréciation générale"}
               </legend>
               <SelectField
                 label="Mention (facultative)"
@@ -381,7 +381,7 @@ function StudentReport({
                 }
               />
               <TextAreaField
-                label="Avis"
+                label={view.hasCouncil ? "Avis" : "Appréciation générale (professeur principal)"}
                 value={council.text}
                 maxLength={1000}
                 onChange={(e) =>
@@ -391,7 +391,7 @@ function StudentReport({
             </fieldset>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            {view.canPrepare && (
+            {view.admin && (
               <Button
                 type="button"
                 variant="secondary"
@@ -585,8 +585,7 @@ export function BulletinsEditor({
         <div className="flex flex-col gap-2.5">
           {!view.canPrepare && missing === view.students.length && (
             <p className="m-0 text-label text-ink-2">
-              La direction ou le secrétariat doit d&apos;abord préparer les
-              bulletins de cette classe.
+              Les bulletins de cette classe ne sont pas encore préparés.
             </p>
           )}
           <SkillNamesPanel key={`${view.classId}-${view.term}-${view.seq}`} view={view} />

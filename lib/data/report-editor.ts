@@ -16,8 +16,12 @@ export type ReportEditorView = {
   seq: number;
   /** Bulletins déjà préparés pour cette classe et ce trimestre. */
   sets: { seq: number; label: string | null }[];
-  /** Direction et secrétariat préparent les bulletins de la classe. */
+  /** Direction, secrétariat et professeurs de la classe préparent les bulletins (sans conseil pour ces derniers). */
   canPrepare: boolean;
+  /** Direction ou secrétariat (suppression d'un bulletin à l'unité). */
+  admin: boolean;
+  /** Bulletin rattaché à un conseil de classe (sinon : « appréciation générale » du professeur principal). */
+  hasCouncil: boolean;
   /** La direction rédige l'avis du conseil de classe. */
   canCouncil: boolean;
   subjects: { id: string; name: string }[];
@@ -41,8 +45,9 @@ export async function getReportEditor(
 ): Promise<ReportEditorView | null> {
   const targets = await getPublishTargets(supabase, profile);
   if (!targets) return null;
-  const canPrepare = profile.id === "direction" || profile.id === "secretariat";
-  const canCouncil = profile.id === "direction";
+  const teacher = profile.id === "prof" || profile.id === "enseignant-primaire";
+  const canPrepare = profile.id === "direction" || profile.id === "secretariat" || teacher;
+  let canCouncil = profile.id === "direction";
   const classId =
     targets.classes.find((c) => c.id === classParam)?.id ??
     targets.classes[0]?.id ??
@@ -55,6 +60,8 @@ export async function getReportEditor(
     sets: [] as { seq: number; label: string | null }[],
     canPrepare,
     canCouncil,
+    admin: profile.id === "direction" || profile.id === "secretariat",
+    hasCouncil: false,
     subjects: [],
     students: [],
   };
@@ -65,7 +72,7 @@ export async function getReportEditor(
     classStudents(supabase, classId),
     supabase
       .from("teachings")
-      .select("subject_id, teacher_id, subjects(name)")
+      .select("subject_id, teacher_id, is_head_teacher, subjects(name)")
       .eq("class_id", classId),
     supabase
       .from("classes")
@@ -93,7 +100,7 @@ export async function getReportEditor(
     ? await supabase
         .from("report_cards")
         .select(
-          "id, student_id, seq, label, publish_on, council_mention, council_text, report_card_lines(subject_id, level, comment, score, skills)",
+          "id, student_id, seq, label, publish_on, council_id, council_mention, council_text, report_card_lines(subject_id, level, comment, score, skills)",
         )
         .in("student_id", ids)
         .eq("school_year", year)
@@ -104,9 +111,18 @@ export async function getReportEditor(
     ...new Map((cards ?? []).map((c) => [c.seq, { seq: c.seq, label: c.label }])).values(),
   ].sort((a, b) => a.seq - b.seq);
   const byStudent = new Map((cards ?? []).filter((c) => c.seq === seq).map((c) => [c.student_id, c]));
+  // Sans conseil, le professeur principal de la classe rédige l'appréciation générale.
+  const hasCouncil = [...byStudent.values()].some((c) => !!c.council_id);
+  // Professeur principal : titulaire, ou désigné dans les enseignements ; sans professeur principal, chaque professeur de la classe.
+  const anyHead = !!klass?.teacher_id || (teachings ?? []).some((t) => t.is_head_teacher);
+  const mine = (teachings ?? []).some((t) => t.teacher_id === profile.profileId);
+  const head = titular || (teachings ?? []).some((t) => t.teacher_id === profile.profileId && t.is_head_teacher) || (!anyHead && mine);
+  if (teacher && head && !hasCouncil) canCouncil = true;
 
   return {
     ...base,
+    canCouncil,
+    hasCouncil,
     sets,
     subjects,
     // Déjà triés par nom (classStudents).
