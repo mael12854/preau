@@ -391,7 +391,7 @@ function StudentReport({
             </fieldset>
           )}
           <div className="flex flex-wrap justify-end gap-2">
-            {view.admin && (
+            {(view.admin || (view.canPrepare && !view.hasCouncil)) && (
               <Button
                 type="button"
                 variant="secondary"
