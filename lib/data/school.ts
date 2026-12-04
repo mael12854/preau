@@ -240,7 +240,7 @@ export async function getReportCards(
   const { data } = await supabase
     .from("report_cards")
     .select(
-      "id, school_year, term, seq, label, class_name, head_teacher, publish_on, published_at, council_id, council_mention, council_text, students(profiles!students_profile_id_fkey(display_name)), report_card_lines(level, comment, score, position, subjects(id, name, hue))",
+      "id, school_year, term, seq, label, class_name, head_teacher, publish_on, published_at, council_id, council_mention, council_text, students(profiles!students_profile_id_fkey(display_name)), report_card_lines(level, comment, score, skills, position, subjects(id, name, hue))",
     )
     .order("publish_on", { ascending: false })
     .order("seq", { ascending: false });
@@ -264,12 +264,13 @@ export async function getReportCards(
         // Une matière compte dès qu'elle est positionnée (« Non positionné » = NE : elle n'apparaît pas).
         // Établissements notés sur 20, sans positionnement : une note ou une appréciation la fait apparaître.
         .filter((l) =>
-          grading === "note20"
+          evaluatedSkills(l.skills).length > 0 ||
+          (grading === "note20"
             ? l.comment.trim() !== "" || l.score !== null
             : l.level === "MI" ||
               l.level === "MF" ||
               l.level === "MS" ||
-              l.level === "TB",
+              l.level === "TB"),
         )
         .map((l) => ({
           subject: {
@@ -281,10 +282,20 @@ export async function getReportCards(
             l.level === "NE" ? null : (l.level as "MI" | "MF" | "MS" | "TB"),
           comment: l.comment,
           score: l.score === null ? null : Number(l.score),
+          skills: evaluatedSkills(l.skills),
         })),
       council: rc.council_mention
         ? { title: rc.council_mention, text: rc.council_text ?? "" }
         : null,
     };
   });
+}
+
+/** Compétences positionnées d'une ligne de bulletin (les « non évaluées » restent cachées aux familles). */
+function evaluatedSkills(raw: unknown): { name: string; level: "MI" | "MF" | "MS" | "TB" }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (k): k is { name: string; level: "MI" | "MF" | "MS" | "TB" } =>
+      !!k && typeof k.name === "string" && ["MI", "MF", "MS", "TB"].includes(k.level),
+  );
 }

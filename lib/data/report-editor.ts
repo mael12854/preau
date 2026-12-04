@@ -5,6 +5,9 @@ import type { SupabaseServer } from "@/lib/supabase/server";
 import { classStudents } from "./common";
 import { getPublishTargets } from "./targets";
 
+/** Compétence d'une matière dans un bulletin : NE = non évaluée. */
+export type ReportSkill = { name: string; level: EvalLevel | "NE" };
+
 export type ReportEditorView = {
   classes: { id: string; name: string }[];
   classId: string | null;
@@ -23,7 +26,7 @@ export type ReportEditorView = {
     name: string;
     reportCardId: string | null;
     publishOn: string | null;
-    lines: Record<string, { level: EvalLevel | null; comment: string; score: number | null }>;
+    lines: Record<string, { level: EvalLevel | null; comment: string; score: number | null; skills: ReportSkill[] }>;
     council: { mention: string; text: string };
   }[];
 };
@@ -90,7 +93,7 @@ export async function getReportEditor(
     ? await supabase
         .from("report_cards")
         .select(
-          "id, student_id, seq, label, publish_on, council_mention, council_text, report_card_lines(subject_id, level, comment, score)",
+          "id, student_id, seq, label, publish_on, council_mention, council_text, report_card_lines(subject_id, level, comment, score, skills)",
         )
         .in("student_id", ids)
         .eq("school_year", year)
@@ -127,6 +130,7 @@ export async function getReportEditor(
                   : null,
               comment: l.comment,
               score: l.score === null ? null : Number(l.score),
+              skills: (Array.isArray(l.skills) ? (l.skills as ReportSkill[]) : []).filter((k) => k && k.name),
             },
           ]),
         ),

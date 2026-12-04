@@ -512,6 +512,33 @@ export async function saveReportLine(
   );
 }
 
+/** Bulletins : compétences d'un élève dans une matière (nom et positionnement). */
+export async function saveReportSkills(
+  reportCardId: string,
+  subjectId: string,
+  skills: { name: string; level: "MI" | "MF" | "MS" | "TB" | "NE" }[],
+): Promise<ActionResult> {
+  return run(
+    (s) => s.rpc("set_report_skills", { p_report_card: reportCardId, p_subject: subjectId, p_skills: skills }),
+    ["/bulletins"],
+  );
+}
+
+/** Bulletins : liste des compétences d'une matière pour toute la classe (positionnements gardés). */
+export async function setReportSkillNames(
+  classId: string,
+  term: number,
+  seq: number,
+  subjectId: string,
+  names: string[],
+): Promise<ActionResult> {
+  return run(
+    (s) =>
+      s.rpc("set_report_skill_names", { p_class: classId, p_term: term, p_seq: seq, p_subject: subjectId, p_names: names }),
+    ["/bulletins"],
+  );
+}
+
 /** Bulletin noté sur 20 : note de la matière (au demi-point), ou null pour l'effacer. */
 export async function saveReportScore(
   reportCardId: string,

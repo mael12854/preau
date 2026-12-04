@@ -1,5 +1,7 @@
 "use client";
 
+import { PastilleDot } from "@/components/ui/pastille";
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -189,6 +191,17 @@ export function BulletinsScreen({
                     <p className="m-0 text-label leading-[1.45] text-ink-2">
                       {r.comment}
                     </p>
+                    {r.skills.length > 0 && (
+                      <ul aria-label={`Compétences en ${s.name}`} className="col-span-full m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0">
+                        {r.skills.map((k) => (
+                          <li key={k.name} className="flex items-center gap-1.5 text-caption text-ink-2">
+                            <PastilleDot value={k.level} size={14} />
+                            {k.name}
+                            <span className="text-ink-muted">· {evalText(k.level, scale).short}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 );
               })}

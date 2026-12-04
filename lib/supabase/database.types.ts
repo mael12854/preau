@@ -1534,6 +1534,8 @@ export type Database = {
       report_card_lines: {
         Row: {
           updated_by: string | null
+          /** Compétences de la matière : [{ name, level }]. */
+          skills: Json
           comment: string
           level: Database["public"]["Enums"]["eval_value"]
           position: number
@@ -1960,6 +1962,11 @@ export type Database = {
       }
       delete_report_card: { Args: { p_report_card: string }; Returns: undefined }
       delete_report_cards: { Args: { p_class: string; p_term: number; p_seq: number }; Returns: number }
+      set_report_skills: { Args: { p_report_card: string; p_subject: string; p_skills: Json }; Returns: undefined }
+      set_report_skill_names: {
+        Args: { p_class: string; p_term: number; p_seq: number; p_subject: string; p_names: string[] }
+        Returns: number
+      }
       prepare_report_card_set: {
         Args: { p_class: string; p_term: number; p_seq: number; p_label: string; p_publish_on: string }
         Returns: number

@@ -189,7 +189,14 @@ export type ReportPeriodView = {
   student: string;
   className: string;
   headTeacher: string | null;
-  lines: { subject: SubjectRef; level: EvalLevel | null; comment: string; score: number | null }[];
+  lines: {
+    subject: SubjectRef;
+    level: EvalLevel | null;
+    comment: string;
+    score: number | null;
+    /** Compétences évaluées par le professeur (les « non évaluées » ne sont pas affichées). */
+    skills: { name: string; level: EvalLevel }[];
+  }[];
   council: { title: string; text: string } | null;
 };
 
