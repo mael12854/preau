@@ -235,15 +235,19 @@ export async function getReportCards(
   supabase: SupabaseServer,
   reference: Date,
   grading: "competences" | "note20" = "competences",
+  /** Aperçu (personnel) : un seul bulletin, même pas encore publié. */
+  onlyId?: string,
 ): Promise<ReportPeriodView[]> {
   const today = isoDay(reference);
-  const { data } = await supabase
+  let query = supabase
     .from("report_cards")
     .select(
       "id, school_year, term, seq, label, class_name, head_teacher, publish_on, published_at, council_id, council_mention, council_text, students(profiles!students_profile_id_fkey(display_name)), report_card_lines(level, comment, score, skills, position, subjects(id, name, hue))",
     )
     .order("publish_on", { ascending: false })
     .order("seq", { ascending: false });
+  if (onlyId) query = query.eq("id", onlyId);
+  const { data } = await query;
   return (data ?? []).map((rc) => {
     // Bulletin d'un conseil : publié à la clôture (la base ne le montre aux familles qu'à ce moment-là).
     const available = rc.council_id ? !!rc.published_at : rc.publish_on <= today;

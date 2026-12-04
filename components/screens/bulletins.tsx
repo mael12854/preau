@@ -26,17 +26,20 @@ export function BulletinsScreen({
   showStudent,
   scale = "college",
   grading = "competences",
+  preview = false,
 }: {
   periods: ReportPeriodView[];
   showStudent?: boolean;
   scale?: EvalScale;
   grading?: Grading;
+  /** Aperçu du personnel : bulletin visible avant publication, avec un filigrane « provisoire ». */
+  preview?: boolean;
 }) {
   const positioning = grading !== "note20";
   const cols = positioning ? COLS : COLS_NO_LEVEL;
   const toast = useToast();
   const [period, setPeriod] = useState(
-    REPORT_PERIODS.find((p) => p.available)?.id,
+    (preview ? REPORT_PERIODS[0] : REPORT_PERIODS.find((p) => p.available))?.id,
   );
   const current = REPORT_PERIODS.find((p) => p.id === period);
 
@@ -50,7 +53,7 @@ export function BulletinsScreen({
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[16.25rem_minmax(0,1fr)]">
-      <nav aria-label="Périodes">
+      <nav aria-label="Périodes" className="print:hidden">
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {REPORT_PERIODS.map((p) => (
             <li key={p.id}>
@@ -86,8 +89,9 @@ export function BulletinsScreen({
 
       <article
         aria-labelledby="bulletin-title"
-        className="@container overflow-hidden rounded-card border border-line bg-surface"
+        className="@container relative overflow-hidden rounded-card border border-line bg-surface"
       >
+        {preview && !current.available && <Watermark />}
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
           <div>
             <h2
@@ -111,7 +115,7 @@ export function BulletinsScreen({
           </div>
           <Button
             variant="secondary"
-            className="h-10 px-3.5 text-label"
+            className="h-10 px-3.5 text-label print:hidden"
             icon="print"
             aria-label="Imprimer ou enregistrer en PDF"
             onClick={() => window.print()}
@@ -233,5 +237,30 @@ export function BulletinsScreen({
         )}
       </article>
     </div>
+  );
+}
+
+/** Filigrane des bulletins pas encore publiés (aperçu du personnel), visible à l'écran et à l'impression. */
+function Watermark() {
+  const text = "CONFIDENTIEL · PROVISOIRE";
+  return (
+    <>
+      <p
+        role="note"
+        className="m-0 border-b border-danger/40 bg-danger-bg px-6 py-2 text-center text-caption font-bold tracking-wide text-danger"
+      >
+        Document provisoire : ce bulletin n&apos;est pas encore publié et peut subir des changements.
+      </p>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-around overflow-hidden">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className="-rotate-[28deg] whitespace-nowrap font-display text-[clamp(1.1rem,3.4vw,2.1rem)] font-extrabold tracking-[0.08em] text-danger opacity-[0.13] print:opacity-20"
+          >
+            {text}
+          </span>
+        ))}
+      </div>
+    </>
   );
 }

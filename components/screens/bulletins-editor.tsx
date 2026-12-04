@@ -391,6 +391,14 @@ function StudentReport({
             </fieldset>
           )}
           <div className="flex flex-wrap justify-end gap-2">
+            <a
+              href={`/bulletins/apercu/${card}`}
+              target="_blank"
+              rel="noopener"
+              className="flex h-10 items-center gap-1.5 rounded-control border border-line px-4 text-label font-bold hover:border-line-strong"
+            >
+              <Icon name="print" size={18} /> Aperçu et impression
+            </a>
             {(view.admin || (view.canPrepare && !view.hasCouncil)) && (
               <Button
                 type="button"
