@@ -84,7 +84,7 @@ Pour ouvrir une classe : créer la classe avec `level = 'primaire'` et `teacher_
 
 ### Connecteur MCP (Claude…)
 
-Préau expose un serveur MCP en **lecture seule** sur `/api/mcp` (`lib/mcp/`, adaptateur `mcp-handler`). Outils : `mon_compte`, `emploi_du_temps`, `devoirs`, `evaluations`, `messages`.
+Préau expose un serveur MCP sur `/api/mcp` (`lib/mcp/`, adaptateur `mcp-handler`). Outils de lecture : `mon_compte`, `emploi_du_temps`, `devoirs`, `evaluations`, `messages`, `cours_a_appeler`. Seule écriture : `faire_appel` (enseignants), qui passe par `validate_attendance` comme l'écran Appel.
 
 - **Authentification** : OAuth 2.1 de Supabase Auth. Le jeton reçu est un JWT de la personne : la RLS s'applique comme dans l'application, fiche par fiche (en-tête `x-preau-profile`).
 - **Consentement** : `/oauth/consent` (la personne voit ce que l'application pourra lire, puis autorise ou refuse).

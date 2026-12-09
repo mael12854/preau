@@ -10,10 +10,11 @@ import { getDoneHomework, getUpcomingHomework } from "@/lib/data/homework";
 import { getMessages } from "@/lib/data/messages";
 import { getWeekLessons } from "@/lib/data/timetable";
 import { loadAccount, pickStudents, tokenClient, type McpAccount } from "./account";
+import { registerAppelTools } from "./appel";
 
 /**
- * Outils du connecteur MCP de Préau : lecture seule.
- * Toutes les lectures passent par la RLS, avec le jeton de la personne connectée.
+ * Outils du connecteur MCP de Préau : lecture, plus l'appel (lib/mcp/appel.ts).
+ * Toutes les lectures et écritures passent par la RLS, avec le jeton de la personne connectée.
  */
 
 const text = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
@@ -38,6 +39,8 @@ export function registerPreauTools(server: McpServer, token: string, userId: str
   // Le compte n'est lu qu'une fois par requête, et seulement si un outil en a besoin.
   let account: Promise<McpAccount> | null = null;
   const getAccount = () => (account ??= loadAccount(token, userId));
+
+  registerAppelTools(server, getAccount);
 
   server.registerTool(
     "mon_compte",

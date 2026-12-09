@@ -11,12 +11,17 @@ import { decide } from "./actions";
 
 export const metadata: Metadata = { title: "Autoriser une application" };
 
-/** Ce qu'un connecteur (Claude…) peut lire : les mêmes règles que dans Préau, en lecture seule. */
+/** Ce qu'un connecteur (Claude…) peut lire : les mêmes règles que dans Préau. Seule écriture : l'appel (enseignants). */
 const ACCESS: { icon: IconName; label: string }[] = [
   { icon: "calendar_view_week", label: "Votre emploi du temps" },
   { icon: "backpack", label: "Les devoirs à faire" },
   { icon: "fact_check", label: "Les évaluations publiées" },
   { icon: "mail", label: "Les messages reçus" },
+];
+
+/** Ce qu'il peut faire, pour un compte enseignant. */
+const WRITE: { icon: IconName; label: string }[] = [
+  { icon: "how_to_reg", label: "Faire l'appel de vos cours, quand vous le lui demandez (enseignants)" },
 ];
 
 /**
@@ -68,9 +73,20 @@ export default async function ConsentPage({
                 ))}
               </ul>
             </div>
+            <div className="flex flex-col gap-2">
+              <h2 className="m-0 text-h3 font-bold">Elle pourra faire</h2>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {WRITE.map((a) => (
+                  <li key={a.label} className="flex items-center gap-3 text-body">
+                    <Icon name={a.icon} className="text-brand" />
+                    {a.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
             <p className="m-0 flex items-start gap-3 text-label text-ink-2">
               <Icon name="lock" className="shrink-0" />
-              Lecture seule : elle ne pourra rien modifier ni envoyer. Elle ne voit que ce que vous voyez déjà dans Préau.
+              Rien d&apos;autre : elle ne pourra ni modifier ni envoyer autre chose. Elle ne voit que ce que vous voyez déjà dans Préau.
             </p>
           </Card>
           <form action={decide} className="flex flex-wrap gap-3">
