@@ -2,7 +2,17 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // /api/notifications : appelé chaque minute par la base (pg_cron) ; n'envoie que les notifications dues.
-const PUBLIC_PATHS = ["/connexion", "/design-system", "/compte-non-rattache", "/api/notifications"];
+// /api/mcp et /.well-known : connecteur MCP, authentifié par jeton OAuth (pas de cookie).
+// /oauth/consent : renvoie lui-même vers /connexion en gardant la demande d'accès.
+const PUBLIC_PATHS = [
+  "/connexion",
+  "/design-system",
+  "/compte-non-rattache",
+  "/api/notifications",
+  "/api/mcp",
+  "/.well-known",
+  "/oauth",
+];
 
 /** Rafraîchit la session Supabase et protège les écrans de l'application. */
 export async function proxy(request: NextRequest) {

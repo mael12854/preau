@@ -82,6 +82,20 @@ Les valeurs non secrètes (URL, clé publiable de Préau, unité, compte entrepr
 
 Pour ouvrir une classe : créer la classe avec `level = 'primaire'` et `teacher_id` = l'enseignant, puis y inscrire les élèves (`students`) et rattacher leurs parents (`guardians`).
 
+### Connecteur MCP (Claude…)
+
+Préau expose un serveur MCP en **lecture seule** sur `/api/mcp` (`lib/mcp/`, adaptateur `mcp-handler`). Outils : `mon_compte`, `emploi_du_temps`, `devoirs`, `evaluations`, `messages`.
+
+- **Authentification** : OAuth 2.1 de Supabase Auth. Le jeton reçu est un JWT de la personne : la RLS s'applique comme dans l'application, fiche par fiche (en-tête `x-preau-profile`).
+- **Consentement** : `/oauth/consent` (la personne voit ce que l'application pourra lire, puis autorise ou refuse).
+- **Découverte** : `/.well-known/oauth-protected-resource/api/mcp` indique le serveur d'autorisation Supabase.
+
+À régler une fois dans le tableau de bord Supabase (projet « preau ») :
+1. **Authentication › OAuth Server** : activer le serveur OAuth 2.1, chemin d'autorisation `/oauth/consent`, et autoriser l'enregistrement dynamique des clients.
+2. **Authentication › URL Configuration** : Site URL `https://logiciel-preau.vercel.app`.
+
+Ajout dans Claude : Réglages › Connecteurs › Ajouter un connecteur personnalisé, URL `https://logiciel-preau.vercel.app/api/mcp`.
+
 ### Encore sur données du prototype
 
 - **Tableaux de bord de la vie scolaire, de la direction et du secrétariat** (`lib/mock/staff.ts`) : il manque les tables des demandes administratives et des conseils de classe. Le tableau de bord du professeur, lui, est calculé depuis la base.
