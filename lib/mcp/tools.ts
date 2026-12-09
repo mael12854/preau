@@ -88,7 +88,7 @@ export function registerPreauTools(server: McpServer, token: string, userId: str
         if (!lessons.length) return;
         out.push("", `${label}${i === week.todayIndex ? " (aujourd'hui)" : ""}`);
         for (const l of lessons) {
-          const details = [l.group, l.room && `salle ${l.room}`, l.teacher, l.className].filter(Boolean).join(" · ");
+          const details = [l.group, l.room && (/^salle\b/i.test(l.room) ? l.room : `salle ${l.room}`), l.teacher, l.className].filter(Boolean).join(" · ");
           out.push(
             `- ${formatTimeText(l.start)} – ${formatTimeText(l.end)} : ${l.subject.name}${details ? ` (${details})` : ""}${l.cancelled ? " — ANNULÉ" : ""}`,
           );
