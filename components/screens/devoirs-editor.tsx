@@ -233,7 +233,7 @@ export function HomeworkActions({
             setDue={setDue}
             exam={exam}
             setExam={setExam}
-            min={today}
+            min={item.dueOn < today ? item.dueOn : today}
           />
           {item.files.length > 0 && (
             <div className="flex flex-col gap-1">

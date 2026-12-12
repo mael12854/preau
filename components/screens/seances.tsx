@@ -15,6 +15,7 @@ import type { HomeworkView, LessonNoteView } from "@/lib/data/types";
 import { cn } from "@/lib/cn";
 import { formatDateLong, formatMonth, formatTimeText, isoDay } from "@/lib/format";
 import { AttachmentList, FilePicker, uploadAttachments } from "./attachments";
+import { HomeworkActions } from "./devoirs-editor";
 
 
 /** Contenu de séance : l'enseignant choisit un de ses cours (3 semaines passées, 1 à venir), écrit ce qui a été fait, joint des fichiers. */
@@ -355,6 +356,12 @@ export function SeancesCalendar({
                     </div>
                     <p className="m-0 text-ui break-words whitespace-pre-line">{h.text}</p>
                     <AttachmentList files={h.files} />
+                    {/* Enseignant : modifier le devoir (texte, date, contrôle, pièces jointes) ou le retirer. */}
+                    {noteLessons && (
+                      <div className="flex justify-end">
+                        <HomeworkActions item={h} today={today} />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
