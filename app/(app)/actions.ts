@@ -961,6 +961,23 @@ export async function deleteLesson(lessonId: string): Promise<ActionResult> {
   );
 }
 
+/** Lien de visio d'un cours (son enseignant, le secrétariat) ; vide : retire le lien. */
+export async function setLessonVisio(
+  lessonId: string,
+  url: string,
+  scope: "one" | "following",
+): Promise<ActionResult> {
+  return run(
+    (s) =>
+      s.rpc("set_lesson_visio", {
+        p_lesson: lessonId,
+        p_url: url.trim(),
+        p_scope: scope,
+      }),
+    ["/emploi-du-temps", "/accueil"],
+  );
+}
+
 /** Annuler ou rétablir un cours (son enseignant, l'administration). */
 export async function setLessonCancelled(
   lessonId: string,

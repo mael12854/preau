@@ -71,7 +71,7 @@ export function registerPreauTools(server: McpServer, token: string, userId: str
     {
       title: "Emploi du temps",
       description:
-        "Les cours d'une semaine (lundi → dimanche), pour toutes les fiches du compte : cours suivis comme élève, ceux des enfants pour un parent, cours donnés pour un enseignant. Indique les cours annulés.",
+        "Les cours d'une semaine (lundi → dimanche), pour toutes les fiches du compte : cours suivis comme élève, ceux des enfants pour un parent, cours donnés pour un enseignant. Indique les cours annulés et le lien de visio des cours à distance.",
       inputSchema: z.object({
         jour: z
           .string()
@@ -93,7 +93,7 @@ export function registerPreauTools(server: McpServer, token: string, userId: str
         for (const l of lessons) {
           const details = [l.group, l.room && (/^salle\b/i.test(l.room) ? l.room : `salle ${l.room}`), l.teacher, l.className].filter(Boolean).join(" · ");
           out.push(
-            `- ${formatTimeText(l.start)} – ${formatTimeText(l.end)} : ${l.subject.name}${details ? ` (${details})` : ""}${l.cancelled ? " — ANNULÉ" : ""}`,
+            `- ${formatTimeText(l.start)} – ${formatTimeText(l.end)} : ${l.subject.name}${details ? ` (${details})` : ""}${l.cancelled ? " — ANNULÉ" : ""}${l.visio && !l.cancelled ? ` — en visio : ${l.visio}` : ""}`,
           );
         }
       });

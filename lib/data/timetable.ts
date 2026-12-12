@@ -58,6 +58,7 @@ export async function getWeekLessons(
         teacherId: l.teacher_id,
         groupId: l.group_id,
         group: l.group_name,
+        visio: l.visio_url,
       }));
     return finish(lessons);
   }
@@ -82,6 +83,7 @@ export async function getWeekLessons(
       teacherId: l.teacher_id,
       groupId: l.group_id,
       group: l.group_name,
+      visio: l.visio_url,
     }));
     return finish(lessons);
   }
@@ -89,7 +91,7 @@ export async function getWeekLessons(
   let q = supabase
     .from("lessons")
     .select(
-      "id, room, starts_at, ends_at, cancelled, series_id, teacher_id, group_id, subjects(id, name, hue), profiles!lessons_teacher_id_fkey(display_name), classes!inner(name), class_groups(name)",
+      "id, room, starts_at, ends_at, cancelled, series_id, teacher_id, group_id, visio_url, subjects(id, name, hue), profiles!lessons_teacher_id_fkey(display_name), classes!inner(name), class_groups(name)",
     )
     .eq("classes.hidden", false)
     .gte("starts_at", from)
@@ -126,6 +128,7 @@ export async function getWeekLessons(
       teacherId: l.teacher_id,
       groupId: l.group_id,
       group: l.class_groups?.name ?? null,
+      visio: l.visio_url,
     }));
   return finish(lessons);
 
