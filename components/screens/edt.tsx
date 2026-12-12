@@ -196,6 +196,18 @@ export function EdtScreen({
                               className="absolute inset-0 z-10 cursor-pointer rounded-[8px] hover:bg-ink/5"
                             />
                           )}
+                          {l.visio && !l.cancelled && (
+                            <a
+                              href={l.visio}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Rejoindre la visio : ${s.name}, ${formatTimeText(l.start)} – ${formatTimeText(l.end)}`}
+                              title="Rejoindre la visio"
+                              className="absolute right-1 top-1 z-20 flex size-6 items-center justify-center rounded-[6px] bg-surface text-subject-ink hover:bg-brand hover:text-on-brand print:hidden"
+                            >
+                              <Icon name="videocam" size={16} />
+                            </a>
+                          )}
                           <span className="sr-only">
                             {formatTimeText(l.start)} – {formatTimeText(l.end)}{" "}
                             :
@@ -217,7 +229,7 @@ export function EdtScreen({
                             {showClass && l.className
                               ? `${l.className} · `
                               : ""}
-                            {l.room}
+                            {l.visio && !l.cancelled ? "Visio" : l.room}
                             {l.cancelled && (
                               <b className="text-danger"> · Annulé</b>
                             )}

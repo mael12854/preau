@@ -995,6 +995,7 @@ export type Database = {
           starts_at: string
           subject_id: string
           teacher_id: string
+          visio_url: string | null
         }
         Insert: {
           created_by?: string | null
@@ -1009,6 +1010,7 @@ export type Database = {
           starts_at: string
           subject_id: string
           teacher_id: string
+          visio_url?: string | null
         }
         Update: {
           created_by?: string | null
@@ -1023,6 +1025,7 @@ export type Database = {
           starts_at?: string
           subject_id?: string
           teacher_id?: string
+          visio_url?: string | null
         }
         Relationships: [
           {
@@ -1830,6 +1833,7 @@ export type Database = {
           subject_name: string
           teacher_id: string
           teacher_name: string
+          visio_url: string | null
           who: string | null
         }[]
       }
@@ -1851,6 +1855,7 @@ export type Database = {
           subject_name: string
           teacher_id: string
           teacher_name: string
+          visio_url: string | null
         }[]
       }
       give_homework: {
@@ -2039,6 +2044,7 @@ export type Database = {
       }
       remove_math_assignment: { Args: { p_id: string }; Returns: undefined }
       set_lesson_note: { Args: { p_lesson: string; p_content: string }; Returns: undefined }
+      set_lesson_visio: { Args: { p_lesson: string; p_scope: string; p_url: string }; Returns: number }
       create_class_attachment: {
         Args: { p_homework: string; p_lesson: string; p_file_name: string; p_size_bytes: number; p_mime_type: string }
         Returns: { id: string; storage_path: string }[]

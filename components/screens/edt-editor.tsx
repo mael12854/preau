@@ -9,6 +9,7 @@ import {
   deleteLessonSeries,
   setLessonCancelled,
   setLessonGroup,
+  setLessonVisio,
   updateLesson,
 } from "@/app/(app)/actions";
 import { Button } from "@/components/ui/button";
@@ -437,6 +438,9 @@ export function LessonDialog({
           Faire l&apos;appel de ce cours
         </Link>
       )}
+      {(manage || (options.mine ?? [options.me]).includes(lesson.teacherId)) && (
+        <VisioField lesson={lesson} />
+      )}
       {manage ? (
         <form
           className="flex flex-col gap-4"
@@ -663,5 +667,95 @@ export function LessonDialog({
         </div>
       )}
     </Dialog>
+  );
+}
+
+/** Lien de visio d'un cours à distance : l'ajouter, le changer ou le retirer (ce cours ou les suivants). */
+function VisioField({ lesson }: { lesson: LessonView }) {
+  const toast = useToast();
+  const router = useRouter();
+  const [url, setUrl] = useState(lesson.visio ?? "");
+  const [scope, setScope] = useState<"one" | "following">("one");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const save = (value: string) => {
+    const v = value.trim();
+    if (v && !/^https:\/\//.test(v)) return setError("Le lien doit commencer par https://");
+    setError(null);
+    start(async () => {
+      const r = await setLessonVisio(lesson.id, v, scope);
+      if (!r.ok) return setError(r.error ?? "");
+      if (!v) setUrl("");
+      toast({ title: v ? "Lien de visio enregistré" : "Lien de visio retiré" });
+      router.refresh();
+    });
+  };
+  return (
+    <form
+      className="flex flex-col gap-3 rounded-control border border-line-soft p-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save(url);
+      }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <b className="flex items-center gap-2 text-label">
+          <Icon name="videocam" size={20} />
+          Cours à distance
+        </b>
+        {lesson.visio && (
+          <a
+            href={lesson.visio}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-control bg-brand px-3 text-label font-bold text-on-brand no-underline hover:opacity-90"
+          >
+            <Icon name="open_in_new" size={18} />
+            Rejoindre la visio
+          </a>
+        )}
+      </div>
+      <TextField
+        label="Lien de visio (Meet, Zoom, Teams…)"
+        type="url"
+        inputMode="url"
+        placeholder="https://meet.google.com/abc-defg-hij"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        maxLength={500}
+      />
+      {lesson.seriesId && (
+        <SelectField
+          label="Appliquer à"
+          options={[
+            { value: "one", label: "Ce cours seulement" },
+            { value: "following", label: "Ce cours et les suivants" },
+          ]}
+          value={scope}
+          onValueChange={(v) => setScope(v as "one" | "following")}
+        />
+      )}
+      {error && (
+        <p role="alert" className="m-0 text-label text-danger">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-wrap justify-end gap-2">
+        {lesson.visio && (
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={pending}
+            className="h-10 px-3.5 text-label"
+            onClick={() => save("")}
+          >
+            Retirer le lien
+          </Button>
+        )}
+        <Button type="submit" disabled={pending || !url.trim()} className="h-10 px-4 text-label">
+          {pending ? "Enregistrement…" : "Enregistrer le lien"}
+        </Button>
+      </div>
+    </form>
   );
 }

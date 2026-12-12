@@ -23,6 +23,8 @@ export type LessonView = {
   /** Demi-groupe ou option (G1, Espagnol…) ; nul : classe entière. */
   groupId: string | null;
   group: string | null;
+  /** Lien de visio (cours à distance) ; nul : cours en présentiel. */
+  visio: string | null;
 };
 
 /** Pièce jointe d'un devoir ou d'un contenu de séance (téléchargée par /devoirs/pj/[id]). */
