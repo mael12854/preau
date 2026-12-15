@@ -11,9 +11,10 @@ import { getMessages } from "@/lib/data/messages";
 import { getWeekLessons } from "@/lib/data/timetable";
 import { loadAccount, pickStudents, tokenClient, type McpAccount } from "./account";
 import { registerAppelTools } from "./appel";
+import { registerMessagerieTools } from "./messagerie";
 
 /**
- * Outils du connecteur MCP de Préau : lecture, plus l'appel (lib/mcp/appel.ts).
+ * Outils du connecteur MCP de Préau : lecture, plus l'appel (lib/mcp/appel.ts) et l'envoi de messages (lib/mcp/messagerie.ts).
  * Toutes les lectures et écritures passent par la RLS, avec le jeton de la personne connectée.
  */
 
@@ -41,6 +42,7 @@ export function registerPreauTools(server: McpServer, token: string, userId: str
   const getAccount = () => (account ??= loadAccount(token, userId));
 
   registerAppelTools(server, getAccount);
+  registerMessagerieTools(server, getAccount);
 
   server.registerTool(
     "mon_compte",
