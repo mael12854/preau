@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
 import { Dialog } from "@/components/ui/dialog";
+import { Markdown, plainPreview } from "@/components/ui/markdown";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import type { Recipient } from "@/lib/data/messages";
 import { useToast } from "@/components/ui/toast";
@@ -117,7 +118,7 @@ function Compose({ recipients }: { recipients: Recipient[] }) {
           )}
         </div>
         <TextField label="Objet" name="objet" required maxLength={200} />
-        <TextAreaField label="Message" name="texte" required rows={6} />
+        <TextAreaField label="Message" name="texte" required rows={6} hint="Mise en forme possible : **gras**, *italique*, `code`, # titre, - liste, [lien](https://…)." />
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-label">
           <Checkbox checked={later} onCheckedChange={setLater} />
           Programmer l&apos;envoi
@@ -232,7 +233,7 @@ export function MessagerieScreen({
                       <span className="shrink-0 text-xs text-ink-muted">{msg.date}</span>
                     </span>
                     <span className={cn("truncate text-label", u && "font-bold")}>{msg.subject}</span>
-                    <span className="truncate text-caption text-ink-muted">{msg.body.replace(/\n+/g, " ").slice(0, 70)}</span>
+                    <span className="truncate text-caption text-ink-muted">{plainPreview(msg.body)}</span>
                   </span>
                 </button>
               </li>
@@ -253,7 +254,7 @@ export function MessagerieScreen({
               <span className="text-caption text-ink-muted">{[m.role, m.date].filter(Boolean).join(" · ")}</span>
             </div>
           </div>
-          <div className="max-w-[38.75rem] text-lg leading-relaxed whitespace-pre-line">{m.body}</div>
+          <Markdown className="max-w-[38.75rem] text-lg leading-relaxed">{m.body}</Markdown>
           {folder === "envoyes" && m.scheduled && (
             <div className="flex flex-wrap items-center gap-3 rounded-alert border border-line bg-surface-2 px-4 py-3">
               <span className="flex-1 text-label text-ink-2">
