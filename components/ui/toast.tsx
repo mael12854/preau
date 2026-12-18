@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             )}
           </RToast.Root>
         ))}
-        <RToast.Viewport className="fixed right-4 bottom-4 left-4 z-[100] m-0 flex list-none flex-col items-center gap-2 p-0 outline-none sm:left-auto sm:items-end" />
+        <RToast.Viewport className="print:hidden fixed right-4 bottom-4 left-4 z-[100] m-0 flex list-none flex-col items-center gap-2 p-0 outline-none sm:left-auto sm:items-end" />
       </RToast.Provider>
     </ToastContext.Provider>
   );

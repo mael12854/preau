@@ -513,11 +513,18 @@
 @media print {
   aside,
   header:has(> h1),
-  .print\:hidden {
+  .print\:hidden,
+  /* Bulle de discussion (tawk.to) et éléments flottants : jamais sur le papier. */
+  iframe[title*="chat" i],
+  [class*="tawk"],
+  [id^="tawk"] {
     display: none !important;
   }
   body {
     background: #fff;
+    /* Pastilles et cases de positionnement en couleur, même sans « graphiques d'arrière-plan ». */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   /* Emploi du temps : A4 paysage, la semaine entière sur une page. */
   .edt-page {
