@@ -618,6 +618,30 @@ export type Database = {
           { foreignKeyName: "class_council_participants_profile_id_fkey"; columns: ["profile_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ]
       }
+      remediation_contracts: {
+        Row: {
+          checkpoint_notes: string | null; checkpoint_on: string | null; closed_at: string | null; context: string | null; created_at: string
+          created_by: string; duration: string | null; ends_on: string | null; fallback: string | null; id: string; number: number
+          period_label: string | null; reward: string | null; school_id: string; signed_guardian_at: string | null
+          signed_guardian_by: string | null; signed_student_at: string | null; signed_teacher_at: string | null; starts_on: string
+          status: "en_cours" | "tenu" | "non_tenu" | "annule"; student_id: string; subtitle: string | null; teacher_id: string; title: string
+        }
+        Insert: { school_id: string; number: number; student_id: string; teacher_id: string; created_by: string }
+        Update: { status?: string }
+        Relationships: [
+          { foreignKeyName: "remediation_contracts_teacher_id_fkey"; columns: ["teacher_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "remediation_contracts_signed_guardian_by_fkey"; columns: ["signed_guardian_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "remediation_contracts_school_id_fkey"; columns: ["school_id"]; isOneToOne: false; referencedRelation: "schools"; referencedColumns: ["id"] },
+        ]
+      }
+      remediation_commitments: {
+        Row: { contract_id: string; id: string; position: number; side: "eleve" | "prof"; status: "tenu" | "a_revoir" | null; text: string; updated_at: string }
+        Insert: { contract_id: string; side: string; text: string }
+        Update: { status?: string | null }
+        Relationships: [
+          { foreignKeyName: "remediation_commitments_contract_id_fkey"; columns: ["contract_id"]; isOneToOne: false; referencedRelation: "remediation_contracts"; referencedColumns: ["id"] },
+        ]
+      }
       math_assignments: {
         Row: {
           assessment_id: string | null; class_id: string; created_at: string; due_on: string; exercise_ids: string[]; id: string
@@ -2043,6 +2067,17 @@ export type Database = {
         Returns: string
       }
       remove_math_assignment: { Args: { p_id: string }; Returns: undefined }
+      create_remediation_contract: {
+        Args: {
+          p_student: string; p_teacher: string; p_title: string; p_subtitle: string; p_context: string; p_period: string; p_duration: string
+          p_starts: string; p_checkpoint: string; p_ends: string; p_reward: string; p_fallback: string; p_student_items: string[]; p_teacher_items: string[]
+        }
+        Returns: string
+      }
+      set_commitment_status: { Args: { p_item: string; p_status: string }; Returns: undefined }
+      set_contract_checkpoint: { Args: { p_contract: string; p_date: string; p_notes: string }; Returns: undefined }
+      sign_remediation_contract: { Args: { p_contract: string }; Returns: string }
+      close_remediation_contract: { Args: { p_contract: string; p_outcome: string }; Returns: undefined }
       set_lesson_note: { Args: { p_lesson: string; p_content: string }; Returns: undefined }
       set_lesson_visio: { Args: { p_lesson: string; p_scope: string; p_url: string }; Returns: number }
       create_class_attachment: {

@@ -6,6 +6,7 @@
 export const ICON_NAMES = [
   "visibility",
   "calculate",
+  "handshake",
   "videocam",
   "pause",
   "groups_3",
